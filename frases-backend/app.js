@@ -6,10 +6,10 @@ var cors = require('cors');
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 
-var app = express();          // 👈 primero creamos la app
+var app = express();          //  primero creamos la app
 
 // Middlewares
-app.use(cors());              // 👈 habilitamos CORS
+app.use(cors());              //  habilitamos CORS
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
