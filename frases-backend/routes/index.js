@@ -10,17 +10,17 @@ let frases = [
   { id: 5, frase: 'Tu único límite eres tú.', autor: 'Thomas Saavedra', fecha: '2003' }
 ];
 
-// Home simple (opcional)
+// Home simple 
 router.get('/', (req, res) => {
   res.send('API de frases Motiva Hoy');
 });
 
-// ✅ GET /frases → todas las frases
+//  GET /frases → todas las frases
 router.get('/frases', (req, res) => {
   res.json(frases);
 });
 
-// ✅ GET /frases/:id → una frase por id
+//  GET /frases/:id → una frase por id
 router.get('/frases/:id', (req, res) => {
   const id = parseInt(req.params.id);
   const fra = frases.find(f => f.id === id);
@@ -32,7 +32,7 @@ router.get('/frases/:id', (req, res) => {
   }
 });
 
-// ✅ POST /frases → crear nueva frase
+//  POST /frases → crear nueva frase
 router.post('/frases', (req, res) => {
   const { frase, autor, fecha } = req.body;
 
@@ -48,7 +48,7 @@ router.post('/frases', (req, res) => {
   res.status(201).json(nuevaFrase);
 });
 
-// ✅ PUT /frases/:id → actualizar una frase
+//  PUT /frases/:id → actualizar una frase
 router.put('/frases/:id', (req, res) => {
   const id = parseInt(req.params.id);
   const { frase, autor, fecha } = req.body;
@@ -65,7 +65,7 @@ router.put('/frases/:id', (req, res) => {
   res.json(frases[index]);
 });
 
-// ✅ DELETE /frases/:id → eliminar una frase
+//  DELETE /frases/:id → eliminar una frase
 router.delete('/frases/:id', (req, res) => {
   const id = parseInt(req.params.id);
   const index = frases.findIndex(f => f.id === id);
