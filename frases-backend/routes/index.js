@@ -1,7 +1,8 @@
-var express = require('express');
-var router = express.Router();
+var express = require('express');    // Importo Express para crear rutas
+var router = express.Router();       // Creo el enrutador (donde defino mis endpoints)
 
-// Usamos let porque vamos a MODIFICAR este array
+
+// Array en memoria donde guardo las frases (no hay BD)
 let frases = [
   { id: 1, frase: 'Cree en ti mismo, incluso cuando nadie más lo haga.', autor: 'Steve Jobs', fecha: '2004' },
   { id: 2, frase: 'El éxito no se logra con la suerte, sino con trabajo constante y disciplina.', autor: 'Nicolás González', fecha: '2022' },
@@ -10,72 +11,76 @@ let frases = [
   { id: 5, frase: 'Tu único límite eres tú.', autor: 'Thomas Saavedra', fecha: '2003' }
 ];
 
-// Home simple 
-router.get('/', (req, res) => {
+// Home simple
+router.get('/', (req, res) => {      // GET básico para probar que la API responde
   res.send('API de frases Motiva Hoy');
 });
 
-//  GET /frases → todas las frases
+// GET /frases → todas las frases
 router.get('/frases', (req, res) => {
-  res.json(frases);
+  res.json(frases);                  // Envío el array completo en formato JSON
 });
 
-//  GET /frases/:id → una frase por id
+// GET /frases/:id → frase por id
 router.get('/frases/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  const fra = frases.find(f => f.id === id);
+  const id = parseInt(req.params.id);       // Convierto el id del URL a número
+  const fra = frases.find(f => f.id === id); // Busco la frase por id
 
   if (fra) {
-    res.json(fra);
+    res.json(fra);                           // Si existe, la retorno
   } else {
-    res.status(404).json({ error: 'frase no encontrada' });
+    res.status(404).json({ error: 'frase no encontrada' }); // Error si no existe
   }
 });
 
-//  POST /frases → crear nueva frase
+// POST /frases → crear nueva frase
 router.post('/frases', (req, res) => {
-  const { frase, autor, fecha } = req.body;
+  const { frase, autor, fecha } = req.body;  // Obtengo los datos enviados por el cliente
 
-  if (!frase || !autor || !fecha) {
+  if (!frase || !autor || !fecha) {          // Validación básica
     return res.status(400).json({ error: 'frase, autor y fecha son obligatorios' });
   }
 
-  const nuevoId = frases.length > 0 ? Math.max(...frases.map(f => f.id)) + 1 : 1;
+  const nuevoId = frases.length > 0
+    ? Math.max(...frases.map(f => f.id)) + 1 // Genero un id nuevo (el mayor + 1)
+    : 1;
 
-  const nuevaFrase = { id: nuevoId, frase, autor, fecha };
-  frases.push(nuevaFrase);
+  const nuevaFrase = { id: nuevoId, frase, autor, fecha }; // Armo el objeto nuevo
+  frases.push(nuevaFrase);                                 // Lo guardo en el array
 
-  res.status(201).json(nuevaFrase);
+  res.status(201).json(nuevaFrase);                        // Devuelvo la nueva frase
 });
 
-//  PUT /frases/:id → actualizar una frase
+// PUT /frases/:id → actualizar frase
 router.put('/frases/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  const { frase, autor, fecha } = req.body;
+  const id = parseInt(req.params.id);                      // Id desde la URL
+  const { frase, autor, fecha } = req.body;                // Datos enviados
 
-  const index = frases.findIndex(f => f.id === id);
+  const index = frases.findIndex(f => f.id === id);        // Busco el índice del objeto
+  // index = posición en el array; -1 significa "no encontrado"
+
   if (index === -1) {
     return res.status(404).json({ error: 'frase no encontrada' });
   }
 
-  if (frase !== undefined) frases[index].frase = frase;
-  if (autor !== undefined) frases[index].autor = autor;
+  if (frase !== undefined) frases[index].frase = frase;    // Actualizo solo lo que llega
+  if (autor !== undefined) frases[index].autor = autor;    // "undefined" significa que no lo mandaron
   if (fecha !== undefined) frases[index].fecha = fecha;
 
-  res.json(frases[index]);
+  res.json(frases[index]);                                 // Devuelvo la frase actualizada
 });
 
-//  DELETE /frases/:id → eliminar una frase
+// DELETE /frases/:id → eliminar frase
 router.delete('/frases/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  const index = frases.findIndex(f => f.id === id);
+  const id = parseInt(req.params.id);                      // Id desde el URL
+  const index = frases.findIndex(f => f.id === id);        // Busco el índice
 
   if (index === -1) {
     return res.status(404).json({ error: 'frase no encontrada' });
   }
 
-  const eliminada = frases.splice(index, 1)[0];
-  res.json({ mensaje: 'frase eliminada', frase: eliminada });
+  const eliminada = frases.splice(index, 1)[0];            // Elimino 1 elemento en el índice
+  res.json({ mensaje: 'frase eliminada', frase: eliminada }); // Muestro cuál eliminé
 });
 
-module.exports = router;
+module.exports = router;                                   // Exporto las rutas para usarlas en app.js
